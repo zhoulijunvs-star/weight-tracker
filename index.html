@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f5">
+<title>打卡 · 减重记录</title>
+<style>
+:root{
+  --bg:#f5f6f4; --card:#ffffff; --ink:#1b1e1c; --muted:#6c736d; --line:#e4e6e2;
+  --accent:#2e6f52; --accent-soft:#e9f1ec; --track:#e9ebe7; --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#131513; --card:#1b1e1b; --ink:#e7e9e5; --muted:#98a098; --line:#2b2f2b;
+  --accent:#74c39a; --accent-soft:#1e2b23; --track:#262a26;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 48px}
+.hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.hd .d{font-size:20px;font-weight:500;letter-spacing:-.2px}
+.hd .s{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.lb{font-size:12px;color:var(--muted);margin:0 0 8px}
+.big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;
+  color:var(--ink);font:inherit;font-size:16px;transition:background .16s,border-color .16s}
+.big:active{transform:scale(.995)}
+.big.on{background:var(--accent-soft);border-color:var(--accent)}
+.big .txt{flex:1}
+.big .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.big.on .sub{color:var(--accent)}
+.ck{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;transition:background .16s,border-color .16s}
+.big.on .ck{background:var(--accent);border-color:var(--accent)}
+.ck svg{opacity:0;transition:opacity .16s}
+.big.on .ck svg{opacity:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;
+  border-right:0;border-top:0;color:var(--ink);font:inherit;width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .n{display:flex;align-items:center;gap:10px;font-size:14px}
+.row .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 auto}
+.row.on .dot{background:var(--accent);border-color:var(--accent)}
+.row.on .n{color:var(--accent)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
+.wk div{text-align:center}
+.wk .dw{font-size:11px;color:var(--muted);margin-bottom:5px}
+.wk .dd{height:34px;border-radius:9px;background:var(--track);display:flex;align-items:center;
+  justify-content:center;font-size:12px;color:var(--muted)}
+.wk .dd.on{background:var(--accent);color:var(--card);font-weight:500}
+.wk .dd.tdy{box-shadow:0 0 0 1.5px var(--accent) inset}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.mt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.mt .k{font-size:12px;color:var(--muted);margin:0 0 4px}
+.mt .v{font-size:24px;font-weight:500;letter-spacing:-.5px;margin:0;line-height:1.2}
+.mt .v small{font-size:13px;font-weight:400;color:var(--muted);margin-left:2px}
+.fld{display:flex;align-items:center;gap:10px;margin-top:12px}
+.fld input{flex:1;min-width:0;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;outline:none}
+.fld input:focus{border-color:var(--accent)}
+.fld .u{font-size:13px;color:var(--muted);flex:0 0 auto}
+.fld button{padding:11px 16px;font:inherit;font-size:14px;border-radius:10px;cursor:pointer;
+  background:var(--accent);color:var(--card);border:1px solid var(--accent)}
+.bar{height:8px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .4s}
+.foot{display:flex;gap:10px;margin-top:22px}
+.foot button{flex:1;padding:10px;font:inherit;font-size:13px;color:var(--muted);background:none;
+  border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.note{font-size:12px;color:var(--muted);margin:14px 2px 0;line-height:1.7}
+.empty{font-size:13px;color:var(--muted);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="d" id="hDate">—</div>
+    <div class="s" id="hSub"></div>
+  </div>
+
+  <button class="big" id="mainBtn" type="button">
+    <span class="ck"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polyline points="2.5,7.2 5.6,10.3 11.5,3.8" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="txt">先吃菜，最后吃饭<span class="sub" id="mainSub">本周只做这一条</span></span>
+  </button>
+
+  <div class="stats" style="margin-top:12px">
+    <div class="mt"><p class="k">连续打卡</p><p class="v" id="sStreak">0<small>天</small></p></div>
+    <div class="mt"><p class="k">本周完成</p><p class="v" id="sWeek">0<small>/7</small></p></div>
+  </div>
+
+  <div class="card">
+    <p class="lb">本周</p>
+    <div class="wk" id="weekGrid"></div>
+  </div>
+
+  <div class="card">
+    <p class="lb">顺手记（不做也没关系）</p>
+    <div id="extra"></div>
+  </div>
+
+  <div class="card">
+    <p class="lb">体重 · 一周记一次就够</p>
+    <div id="wHead"></div>
+    <div id="wChart"></div>
+    <div class="fld">
+      <input id="wIn" type="number" inputmode="decimal" step="0.1" placeholder="今天 kg">
+      <span class="u">kg</span>
+      <button id="wSave" type="button">记下</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="lb">腰围 · 一个月量一次</p>
+    <div id="cHead"></div>
+    <div class="bar"><i id="cBar" style="width:0%"></i></div>
+    <div class="fld">
+      <input id="cIn" type="number" inputmode="decimal" step="0.5" placeholder="腰围 cm">
+      <span class="u">cm</span>
+      <button id="cSave" type="button">记下</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button id="btnExport" type="button">导出数据</button>
+    <button id="btnImport" type="button">导入数据</button>
+    <input id="fileIn" type="file" accept="application/json" style="display:none">
+  </div>
+  <p class="note">点一下就算打卡，点错了再点一下取消。数据只存在这台设备的浏览器里，不会上传；换手机前记得先导出。</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'wt.v1';
+  var EXTRA = [
+    {id:'drink', name:'没喝含糖饮料（无糖可乐除外）'},
+    {id:'run',   name:'跑完没加餐'}
+  ];
+  var TARGET_WAIST = 85;
+
+  var db = load();
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        return {
+          logs: o.logs || {},
+          weights: o.weights || [],
+          waists: o.waists || []
+        };
+      }
+    } catch(e){}
+    return {logs:{}, weights:[], waists:[]};
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){}
+  }
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function ds(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function today(){ return ds(new Date()); }
+  function parseDs(s){
+    var p = s.split('-');
+    return new Date(+p[0], +p[1]-1, +p[2]);
+  }
+  function monday(d){
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var wd = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - wd);
+    return x;
+  }
+
+  function isOn(day, id){
+    var l = db.logs[day];
+    return !!(l && l[id]);
+  }
+  function toggle(id){
+    var t = today();
+    if (!db.logs[t]) db.logs[t] = {};
+    db.logs[t][id] = !db.logs[t][id];
+    save();
+    render();
+  }
+
+  function streak(){
+    var n = 0, d = new Date();
+    if (!isOn(ds(d), 'order')) d.setDate(d.getDate() - 1);
+    var guard = 0;
+    while (guard++ < 4000) {
+      if (isOn(ds(d), 'order')) { n++; d.setDate(d.getDate() - 1); }
+      else break;
+    }
+    return n;
+  }
+
+  function weekDone(){
+    var mon = monday(new Date()), n = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      if (isOn(ds(d), 'order')) n++;
+    }
+    return n;
+  }
+
+  function latest(arr, key){
+    if (!arr.length) return null;
+    var a = arr.slice().sort(function(x,y){ return x.d < y.d ? -1 : 1; });
+    return key ? a[a.length-1][key] : a[a.length-1];
+  }
+
+  function weekAvg(list){
+    var map = {}, order = [];
+    list.forEach(function(it){
+      var k = ds(monday(parseDs(it.d)));
+      if (!map[k]) { map[k] = {sum:0, n:0, d:k}; order.push(k); }
+      map[k].sum += it.v; map[k].n += 1;
+    });
+    order.sort();
+    return order.map(function(k){ return {d:k, v: map[k].sum / map[k].n}; });
+  }
+
+  function chart(pts){
+    if (pts.length < 2) return '<div class="empty">记满两周后会出一条趋势线。</div>';
+    var W = 480, H = 130, P = 26;
+    var vs = pts.map(function(p){ return p.v; });
+    var mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
+    if (mx - mn < 1) { mn -= .5; mx += .5; }
+    var span = mx - mn;
+    function sx(i){ return P + i * (W - 2*P) / (pts.length - 1); }
+    function sy(v){ return H - P - (v - mn) * (H - 2*P) / span; }
+    var d = '', dots = '';
+    pts.forEach(function(p, i){
+      d += (i ? 'L' : 'M') + sx(i).toFixed(1) + ' ' + sy(p.v).toFixed(1) + ' ';
+      dots += '<circle cx="' + sx(i).toFixed(1) + '" cy="' + sy(p.v).toFixed(1) + '" r="3" fill="var(--accent)"/>';
+    });
+    var a = pts[0].v.toFixed(1), b = pts[pts.length-1].v.toFixed(1);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;margin:6px 0 2px">' +
+      '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      dots +
+      '<text x="' + P + '" y="14" font-size="11" fill="var(--muted)">' + a + '</text>' +
+      '<text x="' + (W-P) + '" y="14" font-size="11" fill="var(--muted)" text-anchor="end">' + b + '</text>' +
+      '</svg>';
+  }
+
+  function render(){
+    var now = new Date();
+    var wdName = ['日','一','二','三','四','五','六'][now.getDay()];
+    document.getElementById('hDate').textContent = (now.getMonth()+1) + '月' + now.getDate() + '日 周' + wdName;
+
+    var t = today();
+    var on = isOn(t, 'order');
+    var btn = document.getElementById('mainBtn');
+    if (on) { btn.classList.add('on'); } else { btn.classList.remove('on'); }
+    document.getElementById('mainSub').textContent = on ? '今天已完成' : '本周只做这一条';
+
+    var s = streak();
+    document.getElementById('sStreak').innerHTML = s + '<small>天</small>';
+    var wk = weekDone();
+    document.getElementById('sWeek').innerHTML = wk + '<small>/7</small>';
+    document.getElementById('hSub').textContent = s > 0 ? '连续 ' + s + ' 天' : '';
+
+    var mon = monday(now);
+    var labels = ['一','二','三','四','五','六','日'];
+    var grid = '';
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      var k = ds(d);
+      var cls = 'dd';
+      if (isOn(k,'order')) cls += ' on';
+      if (k === t) cls += ' tdy';
+      grid += '<div><div class="dw">' + labels[i] + '</div><div class="' + cls + '">' + d.getDate() + '</div></div>';
+    }
+    document.getElementById('weekGrid').innerHTML = grid;
+
+    var ex = '';
+    EXTRA.forEach(function(h){
+      var o = isOn(t, h.id);
+      ex += '<button class="row' + (o?' on':'') + '" type="button" data-id="' + h.id + '">' +
+        '<span class="n"><span class="dot"></span>' + h.name + '</span>' +
+        '<span style="font-size:12px;color:var(--muted)">' + (o?'已记':'未记') + '</span></button>';
+    });
+    document.getElementById('extra').innerHTML = ex;
+    Array.prototype.forEach.call(document.querySelectorAll('#extra .row'), function(el){
+      el.addEventListener('click', function(){ toggle(el.getAttribute('data-id')); });
+    });
+
+    var wl = db.weights.slice().sort(function(a,b){ return a.d < b.d ? -1 : 1; });
+    var wh = document.getElementById('wHead');
+    if (wl.length) {
+      var first = wl[0].v, last = wl[wl.length-1].v;
+      var diff = last - first;
+      var sign = diff > 0 ? '+' : '';
+      wh.innerHTML = '<p style="font-size:26px;font-weight:500;margin:0;letter-spacing:-.5px">' + last.toFixed(1) +
+        '<span style="font-size:13px;font-weight:400;color:var(--muted);margin-left:3px">kg</span>' +
+        '<span style="font-size:13px;font-weight:400;color:' + (diff < 0 ? 'var(--accent)' : 'var(--muted)') +
+        ';margin-left:10px">' + sign + diff.toFixed(1) + ' kg</span></p>' +
+        '<p style="font-size:12px;color:var(--muted);margin:4px 0 0">起点 ' + first.toFixed(1) + ' kg · 距 78 kg 还差 ' +
+        Math.max(0, last - 78).toFixed(1) + ' kg</p>';
+    } else {
+      wh.innerHTML = '<div class="empty">还没有记录。第一次称完记下来，就是起点。</div>';
+    }
+    document.getElementById('wChart').innerHTML = chart(weekAvg(wl));
+
+    var cl = db.waists.slice().sort(function(a,b){ return a.d < b.d ? -1 : 1; });
+    var ch = document.getElementById('cHead');
+    var bar = document.getElementById('cBar');
+    if (cl.length) {
+      var c0 = cl[0].v, c1 = cl[cl.length-1].v;
+      var span0 = Math.max(1, c0 - TARGET_WAIST);
+      var prog = Math.min(100, Math.max(0, (c0 - c1) / span0 * 100));
+      bar.style.width = prog.toFixed(0) + '%';
+      ch.innerHTML = '<p style="font-size:26px;font-weight:500;margin:0;letter-spacing:-.5px">' + c1.toFixed(1) +
+        '<span style="font-size:13px;font-weight:400;color:var(--muted);margin-left:3px">cm</span>' +
+        '<span style="font-size:13px;font-weight:400;color:var(--muted);margin-left:10px">目标 ' + TARGET_WAIST + '</span></p>' +
+        '<p style="font-size:12px;color:var(--muted);margin:4px 0 0">起点 ' + c0.toFixed(1) + ' cm · 还差 ' +
+        Math.max(0, c1 - TARGET_WAIST).toFixed(1) + ' cm</p>';
+    } else {
+      bar.style.width = '0%';
+      ch.innerHTML = '<div class="empty">目标 ' + TARGET_WAIST + ' cm（腰高比 0.5）。量完记一次就行。</div>';
+    }
+  }
+
+  document.getElementById('mainBtn').addEventListener('click', function(){ toggle('order'); });
+
+  document.getElementById('wSave').addEventListener('click', function(){
+    var el = document.getElementById('wIn');
+    var v = parseFloat(el.value);
+    if (!v || v < 30 || v > 250) { el.value = ''; return; }
+    upsert(db.weights, today(), v);
+    el.value = '';
+    el.blur();
+    save(); render();
+  });
+
+  document.getElementById('cSave').addEventListener('click', function(){
+    var el = document.getElementById('cIn');
+    var v = parseFloat(el.value);
+    if (!v || v < 40 || v > 200) { el.value = ''; return; }
+    upsert(db.waists, today(), v);
+    el.value = '';
+    el.blur();
+    save(); render();
+  });
+
+  function upsert(arr, d, v){
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].d === d) { arr[i].v = v; return; }
+    }
+    arr.push({d:d, v:v});
+  }
+
+  document.getElementById('btnExport').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '减重打卡备份_' + today() + '.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  });
+
+  document.getElementById('btnImport').addEventListener('click', function(){
+    document.getElementById('fileIn').click();
+  });
+
+  document.getElementById('fileIn').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var o = JSON.parse(String(r.result));
+        db = {logs: o.logs || {}, weights: o.weights || [], waists: o.waists || []};
+        save(); render();
+      } catch(err) { alert('这个文件读不出来。'); }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
